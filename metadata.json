@@ -1,0 +1,6 @@
+{
+  "name": "Achat Lite",
+  "description": "Achat Lite v1.02.01 — Social voice and text chat rooms in Hindi and English with live mic seats, coins, VIP, gifts, official badges, and admin management. Strictly no kick-out or mute features.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

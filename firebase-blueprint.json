@@ -1,0 +1,280 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public profile visible in voice rooms, chat, and leaderboards (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uniqueId": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^AL-[0-9]{4,10}$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "isOfficial": { "type": "boolean" },
+        "officialCategory": { "type": "string", "maxLength": 40 },
+        "vipTier": { "type": "integer", "enum": [0, 1, 2, 3] },
+        "vipExpiresAt": { "type": "string", "format": "date-time" },
+        "coins": { "type": "integer" },
+        "giftsSent": { "type": "integer" },
+        "giftsReceived": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "uniqueId", "displayName", "photoURL", "bio", "language", "isOfficial", "officialCategory", "vipTier", "coins", "giftsSent", "giftsReceived", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII record readable only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "phone", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-trusted admin membership marker.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Voice & text chat room metadata (no kick-out or mute fields exist).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Truth & Dare", "Music", "Chill", "Hindi Adda", "Poetry", "Friendship"] },
+        "theme": { "type": "string", "enum": ["royal", "midnight", "orchid", "sunset", "aurora", "amethyst"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "ownerUniqueId": { "type": "string", "maxLength": 20 },
+        "ownerPhoto": { "type": "string", "maxLength": 500 },
+        "ownerOfficial": { "type": "boolean" },
+        "ownerVipTier": { "type": "integer", "enum": [0, 1, 2, 3] },
+        "adminUids": { "type": "array", "description": "Bounded up to 10 room admin UIDs" },
+        "isPrivate": { "type": "boolean" },
+        "accessCode": { "type": "string", "maxLength": 8 },
+        "maxSeats": { "type": "integer", "enum": [4, 6, 8] },
+        "listenerCount": { "type": "integer" },
+        "announcement": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "theme", "ownerId", "ownerName", "ownerUniqueId", "ownerPhoto", "ownerOfficial", "ownerVipTier", "adminUids", "isPrivate", "accessCode", "maxSeats", "listenerCount", "announcement", "status", "createdAt", "updatedAt"]
+    },
+    "RoomSeat": {
+      "title": "RoomSeat",
+      "description": "Individual microphone seat inside a voice room (always open when occupied; no mute field).",
+      "type": "object",
+      "properties": {
+        "seatIndex": { "type": "integer" },
+        "occupantUid": { "type": "string", "maxLength": 128 },
+        "occupantName": { "type": "string", "maxLength": 48 },
+        "occupantUniqueId": { "type": "string", "maxLength": 20 },
+        "occupantPhoto": { "type": "string", "maxLength": 500 },
+        "occupantOfficial": { "type": "boolean" },
+        "occupantVipTier": { "type": "integer", "enum": [0, 1, 2, 3] },
+        "isSpeaking": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["owner", "admin", "guest"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seatIndex", "occupantUid", "occupantName", "occupantUniqueId", "occupantPhoto", "occupantOfficial", "occupantVipTier", "isSpeaking", "role", "updatedAt"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "Live text chat, Truth & Dare prompts, and gift feed items inside a room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "senderUniqueId": { "type": "string", "maxLength": 20 },
+        "senderPhoto": { "type": "string", "maxLength": 500 },
+        "senderOfficial": { "type": "boolean" },
+        "senderVipTier": { "type": "integer", "enum": [0, 1, 2, 3] },
+        "type": { "type": "string", "enum": ["chat", "gift", "system", "truth_dare"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "senderId", "senderName", "senderUniqueId", "senderPhoto", "senderOfficial", "senderVipTier", "type", "text", "createdAt"]
+    },
+    "GiftEvent": {
+      "title": "GiftEvent",
+      "description": "Live animated gift trigger event broadcast inside a room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "giftId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "giftName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "giftNameHi": { "type": "string", "maxLength": 60 },
+        "giftIcon": { "type": "string", "maxLength": 40 },
+        "giftColor": { "type": "string", "maxLength": 20 },
+        "coins": { "type": "integer" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "roomId", "giftId", "giftName", "giftNameHi", "giftIcon", "giftColor", "coins", "senderId", "senderName", "recipientId", "recipientName", "createdAt"]
+    },
+    "GiftItem": {
+      "title": "GiftItem",
+      "description": "Gift catalog item managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "nameHi": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "icon": { "type": "string", "maxLength": 40 },
+        "color": { "type": "string", "maxLength": 20 },
+        "coins": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "nameHi", "icon", "color", "coins", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "CoinPackage": {
+      "title": "CoinPackage",
+      "description": "Coin wallet purchase package managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "titleHi": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "coins": { "type": "integer" },
+        "bonusCoins": { "type": "integer" },
+        "priceLabel": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "popular": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "titleHi", "coins", "bonusCoins", "priceLabel", "popular", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "CoinTransaction": {
+      "title": "CoinTransaction",
+      "description": "Immutable coin transaction ledger record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["purchase", "gift_sent", "gift_received", "vip_upgrade", "admin_adjust"] },
+        "amount": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "counterpartyName": { "type": "string", "maxLength": 60 },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "amount", "balanceAfter", "description", "counterpartyName", "relatedId", "createdAt"]
+    },
+    "OfficialApplication": {
+      "title": "OfficialApplication",
+      "description": "Free application for Official Badge approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uniqueId": { "type": "string", "maxLength": 20 },
+        "applicantName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "languages": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "bio": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "uniqueId", "applicantName", "photoURL", "category", "languages", "bio", "status", "reviewNote", "reviewedBy", "createdAt", "updatedAt"]
+    },
+    "SupportReport": {
+      "title": "SupportReport",
+      "description": "User support ticket or feedback report.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "uniqueId": { "type": "string", "maxLength": 20 },
+        "category": { "type": "string", "enum": ["Technical", "Coins & VIP", "Official Badge", "Room Feedback", "Other"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved"] },
+        "adminReply": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "uniqueId", "category", "subject", "message", "status", "adminReply", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/usersPublic/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public user profiles for rooms, gifts, and official badges."
+    },
+    "/usersPrivate/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII (email, phone) strictly restricted to owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role records."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Active and archived voice chat rooms."
+    },
+    "/rooms/{roomId}/seats/{seatIndex}": {
+      "schema": { "$ref": "#/entities/RoomSeat" },
+      "description": "Real-time microphone seat occupancy (always live; no mute/kick)."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RoomMessage" },
+      "description": "Live chat and Truth & Dare messages in a room."
+    },
+    "/rooms/{roomId}/giftEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/GiftEvent" },
+      "description": "Live gift animation broadcast events inside a room."
+    },
+    "/gifts/{giftId}": {
+      "schema": { "$ref": "#/entities/GiftItem" },
+      "description": "Gift catalog managed by admins."
+    },
+    "/coinPackages/{packageId}": {
+      "schema": { "$ref": "#/entities/CoinPackage" },
+      "description": "Coin store packages managed by admins."
+    },
+    "/coinTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/CoinTransaction" },
+      "description": "Coin wallet transaction ledger."
+    },
+    "/officialApplications/{appId}": {
+      "schema": { "$ref": "#/entities/OfficialApplication" },
+      "description": "Free official badge applications reviewed by admins."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SupportReport" },
+      "description": "User reports and support tickets."
+    }
+  }
+}
